@@ -1,0 +1,65 @@
+# Builds an unsigned iOS app (.ipa) on a free GitHub macOS runner.
+# The .ipa is then signed on the phone by SideStore with a free Apple ID,
+# so no paid Apple Developer account is needed.
+# Run it by hand: Actions tab -> "iOS unsigned IPA" -> Run workflow.
+name: iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the native iOS project
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      # Push notifications are not allowed with a free Apple ID. Local
+      # reminders do not need this entitlement, so it is removed.
+      - name: Remove push entitlement
+        run: |
+          for f in ios/*/*.entitlements; do
+            /usr/libexec/PlistBuddy -c "Delete :aps-environment" "$f" || true
+          done
+
+      - name: Install CocoaPods
+        run: cd ios && pod install
+
+      - name: Build without signing
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qry GymLog.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GymLog-ipa
+          path: GymLog.ipa
+          retention-days: 7

@@ -14,6 +14,7 @@ expo-env.d.ts
 # Build outputs
 *.apk
 *.aab
+*.ipa
 
 # Signing keys and certificates
 *.jks
@@ -57,3 +58,7 @@ Thumbs.db
 
 # Local Claude Code instructions (not committed)
 CLAUDE.md
+
+# EAS local credentials
+credentials.json
+credentials/
