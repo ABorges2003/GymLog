@@ -11,6 +11,7 @@ import {
   downloadCloudCopy,
   getCloudUser,
   getLinkState,
+  isAdmin,
   getSyncStatus,
   linkIfCloudEmpty,
   replaceCloudWithPhone,
@@ -59,6 +60,7 @@ export function useCloudSync() {
   const [status, setStatus] = useState<SyncStatus>(getSyncStatus());
   const [comparison, setComparison] = useState<CountComparison | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [admin, setAdmin] = useState(false);
 
   const refresh = useCallback(async () => {
     const [nextUser, nextLink, nextPending, nextLast] = await Promise.all([
@@ -72,6 +74,8 @@ export function useCloudSync() {
     setPending(nextPending);
     setLastSyncAt(nextLast);
     setLoaded(true);
+    // Only shows the "Gerir contas" button; fails quietly without internet.
+    setAdmin(nextUser ? await isAdmin().catch(() => false) : false);
   }, [db]);
 
   useFocusEffect(
@@ -187,6 +191,7 @@ export function useCloudSync() {
   return {
     configured,
     loaded,
+    admin,
     user,
     link,
     pending,

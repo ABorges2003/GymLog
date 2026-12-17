@@ -62,6 +62,14 @@ export default function RootLayout() {
           />
           <Stack.Screen name="cloud" options={{ title: "Cópia na nuvem" }} />
           <Stack.Screen
+            name="cloud-password"
+            options={{ title: "Mudar palavra-passe", presentation: "modal" }}
+          />
+          <Stack.Screen
+            name="cloud-accounts"
+            options={{ title: "Gerir contas" }}
+          />
+          <Stack.Screen
             name="agenda/recurring/index"
             options={{ title: "Tarefas que se repetem" }}
           />

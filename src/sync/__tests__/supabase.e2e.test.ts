@@ -76,6 +76,45 @@ run("Supabase (test user, fake data)", () => {
     expect(error).not.toBeNull();
   });
 
+  it("only admins can create accounts, and nobody can make themselves admin", async () => {
+    // Without a session.
+    const anon = newClient();
+    const anonCall = await anon.functions.invoke("create-user", {
+      body: { email: "e2e-nobody@example.com", password: "abcdefgh12" },
+    });
+    expect(anonCall.error).not.toBeNull();
+
+    // The test user is not an admin.
+    const client = newClient();
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password,
+    });
+    expect(error).toBeNull();
+    const userId = data.user?.id ?? "";
+    try {
+      const call = await client.functions.invoke("create-user", {
+        body: { email: "e2e-nobody@example.com", password: "abcdefgh12" },
+      });
+      expect(call.error).not.toBeNull();
+      const context = (call.error as { context?: Response }).context;
+      expect(context?.status).toBe(403);
+
+      // Cannot add itself to the admins.
+      const insert = await client
+        .from("app_admins")
+        .insert({ user_id: userId });
+      expect(insert.error).not.toBeNull();
+      const own = await client
+        .from("app_admins")
+        .select("user_id")
+        .eq("user_id", userId);
+      expect(own.data ?? []).toEqual([]);
+    } finally {
+      await client.auth.signOut();
+    }
+  });
+
   it("copies, syncs, deletes and restores with the real cloud", async () => {
     const client = newClient();
     const { data, error } = await client.auth.signInWithPassword({

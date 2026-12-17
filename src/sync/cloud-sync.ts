@@ -51,6 +51,69 @@ export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
 }
 
+// Same minimum as the create-user function.
+export const MIN_PASSWORD_LENGTH = 8;
+
+export async function changePassword(password: string): Promise<void> {
+  if (!supabase) throw new Error("A cópia na nuvem não está configurada.");
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `A palavra-passe tem de ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+    );
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw new Error(error.message);
+}
+
+// Whether the signed-in user may create accounts for others (a row in
+// public.app_admins, only added in the Supabase SQL Editor). Only decides
+// whether the screen is shown: the create-user function checks it again.
+export async function isAdmin(): Promise<boolean> {
+  const user = await getCloudUser();
+  if (!supabase || !user) return false;
+  const { data, error } = await supabase
+    .from("app_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  return !error && data !== null;
+}
+
+const CREATE_ERRORS: Record<string, string> = {
+  not_signed_in: "Não tens sessão iniciada.",
+  not_admin: "A tua conta não pode criar contas.",
+  invalid_email: "O email não é válido.",
+  invalid_password: `A palavra-passe tem de ter entre ${MIN_PASSWORD_LENGTH} e 72 caracteres.`,
+  email_exists: "Já existe uma conta com este email.",
+};
+
+// Creates an account for someone else through the create-user function
+// (supabase/functions/create-user), which holds the secret key.
+export async function createAccount(
+  email: string,
+  password: string,
+): Promise<void> {
+  if (!supabase) throw new Error("A cópia na nuvem não está configurada.");
+  const { error } = await supabase.functions.invoke("create-user", {
+    body: { email: email.trim(), password },
+  });
+  if (!error) return;
+  let code = "";
+  try {
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      const body = (await context.json()) as { error?: unknown };
+      code = typeof body.error === "string" ? body.error : "";
+    }
+  } catch {
+    // Not a reply from the function (e.g. no internet).
+  }
+  throw new Error(
+    CREATE_ERRORS[code] ??
+      `Não foi possível criar a conta (${error.message}). Confirma que tens internet.`,
+  );
+}
+
 async function getStore(): Promise<{ user: CloudUser; store: CloudStore }> {
   const user = await getCloudUser();
   if (!supabase || !user) throw new Error("Não tens sessão iniciada.");

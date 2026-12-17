@@ -1,16 +1,20 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { useState, type ComponentProps } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-native";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { KeyboardAwareScrollView } from "@/components/keyboard-aware-scroll-view";
-import { PressableScale } from "@/components/pressable-scale";
+import { CloudButton } from "@/components/cloud-button";
 import { useCloudSync } from "@/hooks/use-cloud-sync";
 import { formatClockTime, formatShortDate } from "@/lib/dates";
 import type { ThemeColors } from "@/theme/colors";
 import { useColors, useThemedStyles } from "@/theme/theme";
-import { radius, spacing, TOUCH_TARGET, type } from "@/theme/tokens";
-
-type IconName = ComponentProps<typeof Ionicons>["name"];
+import { radius, spacing, type } from "@/theme/tokens";
 
 // Copy of the app's data in the cloud (Supabase): sign in once, then changes
 // are sent by themselves when there is internet.
@@ -142,14 +146,14 @@ export default function CloudScreen() {
               </Text>
             )}
             <CloudButton
-            disabled={busy}
+              disabled={busy}
               icon="cloud-upload-outline"
               label="Enviar agora"
               primary
               onPress={cloud.sendNow}
             />
             <CloudButton
-            disabled={busy}
+              disabled={busy}
               icon="git-compare-outline"
               label="Comparar registos"
               onPress={cloud.compare}
@@ -197,13 +201,31 @@ export default function CloudScreen() {
               num telemóvel novo). Pede sempre confirmação antes.
             </Text>
             <CloudButton
-            disabled={busy}
+              disabled={busy}
               icon="cloud-download-outline"
               label="Restaurar da nuvem"
               onPress={cloud.restore}
             />
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Conta</Text>
             <CloudButton
-            disabled={busy}
+              disabled={busy}
+              icon="key-outline"
+              label="Mudar palavra-passe"
+              onPress={() => router.push("/cloud-password")}
+            />
+            {cloud.admin && (
+              <CloudButton
+                disabled={busy}
+                icon="people-outline"
+                label="Gerir contas"
+                onPress={() => router.push("/cloud-accounts")}
+              />
+            )}
+            <CloudButton
+              disabled={busy}
               icon="log-out-outline"
               label="Terminar sessão"
               onPress={cloud.logout}
@@ -212,40 +234,6 @@ export default function CloudScreen() {
         </>
       )}
     </KeyboardAwareScrollView>
-  );
-}
-
-function CloudButton({
-  icon,
-  label,
-  onPress,
-  disabled,
-  primary = false,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  disabled: boolean;
-  primary?: boolean;
-}) {
-  const c = useColors();
-  const styles = useThemedStyles(createStyles);
-  return (
-    <PressableScale
-      onPress={onPress}
-      disabled={disabled}
-      style={[
-        styles.button,
-        primary ? styles.primaryButton : styles.secondaryButton,
-        disabled && styles.disabled,
-      ]}
-      accessibilityRole="button"
-    >
-      <Ionicons name={icon} size={22} color={primary ? c.onPrimary : c.text} />
-      <Text style={[styles.buttonText, primary && styles.primaryText]}>
-        {label}
-      </Text>
-    </PressableScale>
   );
 }
 
@@ -287,33 +275,6 @@ function createStyles(c: ThemeColors) {
       borderColor: c.border,
       backgroundColor: c.input,
       color: c.text,
-    },
-    button: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: spacing.sm,
-      minHeight: TOUCH_TARGET + 4,
-      borderRadius: radius.md,
-      paddingHorizontal: spacing.md,
-    },
-    primaryButton: {
-      backgroundColor: c.primary,
-    },
-    secondaryButton: {
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    buttonText: {
-      ...type.bodyStrong,
-      fontSize: 17,
-      color: c.text,
-    },
-    primaryText: {
-      color: c.onPrimary,
-    },
-    disabled: {
-      opacity: 0.6,
     },
     tableRow: {
       flexDirection: "row",
