@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 
 import {
@@ -84,7 +85,7 @@ export function SetStructureEditor({ initialSets, onSave }: Props) {
 
   // Keeps the set being typed in visible above the keyboard: remember where
   // each set card is and scroll to the focused one when the keyboard opens.
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const cardY = useRef(new Map<number, number>());
   const [focusedKey, setFocusedKey] = useState<number | null>(null);
   const keyboardHeight = useKeyboardHeight();

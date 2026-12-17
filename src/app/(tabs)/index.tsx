@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 import Animated, {
   FadeIn,
@@ -74,7 +75,7 @@ export default function WorkoutScreen() {
 
   // Keeps the set being typed in visible above the keyboard (see the routine
   // set editor for the same idea).
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const cardY = useRef(new Map<string, number>());
   const [focusY, setFocusY] = useState<number | null>(null);
   const keyboardHeight = useKeyboardHeight();

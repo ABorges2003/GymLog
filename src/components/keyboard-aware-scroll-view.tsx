@@ -5,6 +5,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewProps,
+  type ScrollViewInstance,
 } from "react-native";
 
 import { useKeyboardFrame } from "@/hooks/use-keyboard-height";
@@ -21,7 +22,7 @@ export function KeyboardAwareScrollView({
   children,
   ...props
 }: ScrollViewProps) {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
   const { height, top } = useKeyboardFrame();
 

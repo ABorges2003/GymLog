@@ -25,7 +25,15 @@ function tabIcon(name: IconName) {
     color: ColorValue;
     size: number;
   }) {
-    return <Ionicons name={name} color={color} size={size} />;
+    // Since React Native 0.88 the type also allows null and numbers; the tab
+    // bar always passes the theme's colour strings.
+    return (
+      <Ionicons
+        name={name}
+        color={typeof color === "string" ? color : undefined}
+        size={size}
+      />
+    );
   };
 }
 

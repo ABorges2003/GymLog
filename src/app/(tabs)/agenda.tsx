@@ -9,6 +9,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native";
 import Animated, {
   FadeIn,
@@ -74,7 +75,7 @@ function TasksView() {
   } = useDayTasks(date);
   const router = useRouter();
   const [text, setText] = useState("");
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [editing, setEditing] = useState<DayTask | null>(null);
 
   const title = cleanTitle(text, TASK_TITLE_MAX_LENGTH);
