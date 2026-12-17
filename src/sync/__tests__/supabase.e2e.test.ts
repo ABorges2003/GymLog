@@ -1,3 +1,5 @@
+// Run with: npm run test:e2e (jest.e2e.config.js: plain Node, real fetch;
+// jest-expo replaces fetch with a stub).
 // Runs against the real Supabase project, with a TEST user and fake data only
 // (never the real account). Skipped unless these are set in the shell:
 //   EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_KEY,
@@ -17,10 +19,13 @@ import {
 } from "@/sync/sync";
 import { createTestDatabase } from "@/test-utils/sqlite";
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
-const key = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? "";
-const email = process.env.SUPABASE_TEST_EMAIL ?? "";
-const password = process.env.SUPABASE_TEST_PASSWORD ?? "";
+// Read through a variable: babel-preset-expo rewrites `process.env.EXPO_PUBLIC_*`
+// into an Expo module that plain Node does not have.
+const { env } = process;
+const url = env["EXPO_PUBLIC_SUPABASE_URL"] ?? "";
+const key = env["EXPO_PUBLIC_SUPABASE_KEY"] ?? "";
+const email = env["SUPABASE_TEST_EMAIL"] ?? "";
+const password = env["SUPABASE_TEST_PASSWORD"] ?? "";
 const run = url && key && email && password ? describe : describe.skip;
 
 function newClient(): SupabaseClient {
