@@ -11,6 +11,13 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 60
+    # Cloud copy (Supabase): the URL and the publishable key are public, so
+    # they are repository variables (Settings -> Secrets and variables ->
+    # Actions -> Variables), not secrets. Without them the app works with the
+    # cloud copy off.
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
     steps:
       - uses: actions/checkout@v4
 

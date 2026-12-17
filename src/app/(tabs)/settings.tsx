@@ -164,6 +164,21 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.card}>
+        <Text style={styles.cardTitle}>Cópia na nuvem</Text>
+        <Text style={styles.hint}>
+          Uma cópia dos teus dados na nuvem, enviada sozinha quando há
+          internet. A app funciona sempre sem internet. Serve para recuperar
+          tudo num telemóvel novo.
+        </Text>
+        <Link href="/cloud" asChild>
+          <Pressable style={styles.exportLink} accessibilityRole="button">
+            <Ionicons name="cloud-outline" size={22} color={c.text} />
+            <Text style={styles.buttonText}>Abrir cópia na nuvem</Text>
+          </Pressable>
+        </Link>
+      </View>
+
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>Exemplos para começar</Text>
         <Text style={styles.hint}>
           A app começa vazia. Se quiseres, adiciona uma lista de exercícios e

@@ -431,6 +431,72 @@ const migrations: Migration[] = [
       DROP TABLE routine_sets_copy;
     `);
   },
+
+  // v21: copy to the cloud (Supabase). Every insert, update
+  // and delete of an app table (also cascades, clean-ups and imports) notes
+  // the row's key in sync_outbox; the sync later sends the row as it is then,
+  // or deletes it in the cloud if it is gone. One entry per row: a newer
+  // change replaces the older one with a higher seq (AUTOINCREMENT never
+  // reuses one), so an entry is only
+  // removed if it did not change while being sent. Every existing row is
+  // noted too, so the first sync sends everything. sync_state holds the
+  // sync's own values (last sync...) outside the synced tables.
+  // The table list is written out here on purpose: a later table needs its
+  // own migration with its triggers (and so does a table rebuilt by a
+  // migration, since dropping a table drops its triggers).
+  async (db) => {
+    const keys: [string, string][] = [
+      ["exercises", "id"],
+      ["routines", "id"],
+      ["routine_exercises", "id"],
+      ["routine_sets", "id"],
+      ["workouts", "id"],
+      ["workout_exercises", "id"],
+      ["workout_sets", "id"],
+      ["body_weight_entries", "id"],
+      ["body_weight_phases", "id"],
+      ["app_settings", "key"],
+      ["foods", "id"],
+      ["food_entries", "id"],
+      ["water_days", "date"],
+      ["recurring_tasks", "id"],
+      ["day_tasks", "id"],
+      ["agenda_events", "id"],
+    ];
+    // Delete + insert rather than INSERT OR REPLACE: inside a trigger, the
+    // conflict clause of the statement that fired it (e.g. an upsert's
+    // ON CONFLICT) wins over the trigger's own, which would then fail.
+    const note = (table: string, value: string) =>
+      `DELETE FROM sync_outbox WHERE table_name = '${table}' AND row_key = ${value};
+       INSERT INTO sync_outbox (table_name, row_key) VALUES ('${table}', ${value});`;
+    const triggers = keys
+      .map(
+        ([table, key]) => `
+      CREATE TRIGGER sync_${table}_insert AFTER INSERT ON ${table}
+      BEGIN ${note(table, `NEW.${key}`)} END;
+      CREATE TRIGGER sync_${table}_update AFTER UPDATE ON ${table}
+      BEGIN ${note(table, `OLD.${key}`)} ${note(table, `NEW.${key}`)} END;
+      CREATE TRIGGER sync_${table}_delete AFTER DELETE ON ${table}
+      BEGIN ${note(table, `OLD.${key}`)} END;
+      INSERT INTO sync_outbox (table_name, row_key)
+        SELECT '${table}', ${key} FROM ${table};`,
+      )
+      .join("\n");
+    await db.execAsync(`
+      CREATE TABLE sync_outbox (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        table_name TEXT NOT NULL,
+        row_key TEXT NOT NULL,
+        UNIQUE (table_name, row_key)
+      );
+
+      CREATE TABLE sync_state (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      );
+      ${triggers}
+    `);
+  },
 ];
 
 // Upgrades the schema to the latest version (tests may stop at an older one).

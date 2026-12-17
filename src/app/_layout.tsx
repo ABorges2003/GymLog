@@ -3,6 +3,7 @@ import { SQLiteProvider } from "expo-sqlite";
 
 import { AppHeader, headerTitleText } from "@/components/app-header";
 import { AppStartup } from "@/components/app-startup";
+import { CloudSyncRunner } from "@/components/cloud-sync-runner";
 import { DATABASE_NAME, initDatabase } from "@/db/database";
 import { ThemeProvider } from "@/theme/theme";
 
@@ -10,6 +11,7 @@ export default function RootLayout() {
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
       <AppStartup />
+      <CloudSyncRunner />
       <ThemeProvider>
         <Stack
           screenOptions={{
@@ -58,6 +60,7 @@ export default function RootLayout() {
             name="export"
             options={{ title: "Exportar peso e dieta" }}
           />
+          <Stack.Screen name="cloud" options={{ title: "Cópia na nuvem" }} />
           <Stack.Screen
             name="agenda/recurring/index"
             options={{ title: "Tarefas que se repetem" }}

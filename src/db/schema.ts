@@ -20,3 +20,24 @@ export const TABLES = [
 ] as const;
 
 export type TableName = (typeof TABLES)[number];
+
+// Column that identifies a row of each table (its primary key). The cloud copy
+// uses it, with the user, as its key too.
+export const ROW_KEYS: Record<TableName, string> = {
+  exercises: "id",
+  routines: "id",
+  routine_exercises: "id",
+  routine_sets: "id",
+  workouts: "id",
+  workout_exercises: "id",
+  workout_sets: "id",
+  body_weight_entries: "id",
+  body_weight_phases: "id",
+  app_settings: "key",
+  foods: "id",
+  food_entries: "id",
+  water_days: "date",
+  recurring_tasks: "id",
+  day_tasks: "id",
+  agenda_events: "id",
+};
