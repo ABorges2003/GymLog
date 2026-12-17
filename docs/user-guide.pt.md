@@ -2,7 +2,7 @@
 
 🇵🇹 **Português** · [🇬🇧 English](user-guide.md)
 
-Este guia explica como usar o GymLog, passo a passo. A app funciona **offline** e guarda tudo no teu telemóvel.
+Este guia explica como usar o GymLog, passo a passo. A app funciona **offline** e guarda tudo no teu telemóvel; se quiseres, guarda também uma cópia na nuvem (vê 9.4).
 
 Os botões e textos aparecem aqui **exatamente como estão no ecrã**.
 
@@ -41,7 +41,7 @@ A app tem 5 separadores em baixo:
 | 🥗 **Dieta** | O que comes e bebes cada dia: kcal, proteína, carbos, gordura e água |
 | ⚖️ **Peso** | O teu peso corporal e o seu gráfico |
 | 📅 **Agenda** | As tarefas do dia e as tuas marcações importantes, com avisos |
-| ⚙️ **Definições** | Backup (exportar e importar), modo claro/escuro e exemplos |
+| ⚙️ **Definições** | Backup (exportar e importar), cópia na nuvem, modo claro/escuro e exemplos |
 
 No topo de cada separador há uma barra arredondada com o ícone e o nome do separador. Nos outros ecrãs, o botão redondo à esquerda volta atrás (**←**) ou fecha um formulário (**✕**).
 
@@ -364,7 +364,7 @@ Os teus treinos, peso e dieta **nunca** são apagados.
 
 ## 9. Backup: nunca percas os teus dados
 
-Os teus dados existem **só no teu telemóvel**. Se desinstalares a app ou mudares de telemóvel sem backup, **perdes tudo**. Faz backup com regularidade (ex.: uma vez por semana).
+Os teus dados estão **no teu telemóvel** (e, se ligares a cópia na nuvem, também numa cópia na nuvem, vê 9.4). Sem backup nem cópia na nuvem, se desinstalares a app ou mudares de telemóvel, **perdes tudo**. Faz backup com regularidade (ex.: uma vez por semana).
 
 ### 9.1 Exportar
 
@@ -393,6 +393,25 @@ Um backup feito por uma **versão antiga** da app não tem o que veio depois (ex
 
 A app começa vazia. Se não quiseres criar tudo do zero, **Definições → Exemplos para começar → Adicionar exemplos** adiciona uma lista de exercícios e alimentos de exemplo. Antes de adicionar, uma mensagem diz-te quantos vão ser adicionados e quais **já tens** com o mesmo nome (acentos e maiúsculas não contam): esses ficam exatamente como estão. Nada teu é apagado nem mudado, e podes editar ou apagar os exemplos como se fossem teus.
 
+### 9.4 Cópia na nuvem
+
+Além do backup, a app pode guardar **sozinha** uma cópia dos teus dados na nuvem (Supabase). O telemóvel continua a ser o original: a app funciona sempre sem internet e a nuvem é só uma cópia.
+
+1. **Definições → Cópia na nuvem → Abrir cópia na nuvem**.
+2. Escreve o teu email e a palavra-passe e toca em **Entrar**. Só precisas de fazer isto uma vez.
+3. A partir daí, as alterações são enviadas sozinhas quando há internet: ao abrir a app, ao voltar a ela, ao sair dela e a cada minuto com ela aberta. Sem internet (ex.: no ginásio) ficam à espera e vão depois.
+
+No ecrã **Cópia na nuvem** vês a conta, o **último envio** e quantas **alterações por enviar** há. Também tens:
+
+- **Enviar agora**: envia já o que falta.
+- **Comparar registos**: mostra, tabela a tabela, quantos registos há no telemóvel e na nuvem. Diferenças aparecem a vermelho.
+- **Restaurar da nuvem**: substitui os dados do telemóvel pelos da nuvem (ex.: num telemóvel novo). Pede sempre confirmação, e se a nuvem estiver vazia não faz nada. O modo claro/escuro fica como está.
+- **Terminar sessão**: deixa de enviar. Nada é apagado.
+
+> ⚠️ A nuvem fica **igual ao telemóvel**: o que apagas, a limpeza automática da agenda e os backups que importas também mudam a nuvem. Por isso a cópia na nuvem **não substitui** o backup: continua a exportar um de vez em quando.
+
+Num **telemóvel novo** (ou depois de reinstalar), entra com a mesma conta: a app vê que a nuvem já tem dados e pergunta se queres **Restaurar da nuvem** (o normal) ou **Substituir a nuvem por este telemóvel**. Até escolheres, nada é enviado.
+
 ---
 
 ## 10. Modo claro ou escuro
@@ -408,7 +427,7 @@ A app começa vazia. Se não quiseres criar tudo do zero, **Definições → Exe
 - O GymLog instala-se a partir de um ficheiro **APK** (não está na Play Store). Quando abres o APK, o Android pede permissão para instalar apps dessa origem: aceita.
 - **Atualizar**: instala o APK novo **por cima** do antigo. Os teus dados ficam.
 - **Não desinstales** a app sem fazeres um backup antes.
-- **Telemóvel novo**: exporta um backup no telemóvel antigo, instala o APK no novo e importa o backup.
+- **Telemóvel novo**: exporta um backup no telemóvel antigo, instala o APK no novo e importa o backup. Com a cópia na nuvem, basta entrar e tocar em **Restaurar da nuvem** (vê 9.4).
 
 ---
 
@@ -439,7 +458,7 @@ Confirma que o GymLog pode mostrar notificações (definições do Android → A
 É a limpeza automática (vê 8.3): as tarefas feitas ficam 30 dias e as nunca feitas 90 dias.
 
 **Posso usar a app sem internet?**
-Sim, tudo funciona offline, avisos incluídos. Só precisas de internet para guardar o backup no Google Drive ou enviá-lo por email.
+Sim, tudo funciona offline, avisos incluídos. Só precisas de internet para guardar o backup no Google Drive ou enviá-lo por email, e para a cópia na nuvem, que envia as alterações quando a internet voltar.
 
 **Apaguei um exercício sem querer.**
 Se nunca o usaste num treino, foi apagado: cria-o outra vez. Se já o tinhas usado, foi arquivado e o teu histórico fica guardado.

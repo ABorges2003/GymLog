@@ -2,7 +2,7 @@
 
 🇬🇧 **English** · [🇵🇹 Português](user-guide.pt.md)
 
-This guide explains how to use GymLog, step by step. The app works **offline** and keeps everything on your phone.
+This guide explains how to use GymLog, step by step. The app works **offline** and keeps everything on your phone; if you want, it also keeps a copy in the cloud (see 9.4).
 
 The app is in Portuguese, so buttons and labels are written here **exactly as they appear on screen**, with the English meaning in parentheses.
 
@@ -41,7 +41,7 @@ The app has 5 tabs at the bottom:
 | 🥗 **Dieta** (Diet) | What you eat and drink each day: kcal, protein, carbs, fat and water |
 | ⚖️ **Peso** (Weight) | Your body weight and its chart |
 | 📅 **Agenda** | The day's tasks and your important appointments, with reminders |
-| ⚙️ **Definições** (Settings) | Backup (export and import), light/dark mode and examples |
+| ⚙️ **Definições** (Settings) | Backup (export and import), cloud copy, light/dark mode and examples |
 
 At the top of each tab there is a rounded bar with the tab's icon and name. In the other screens, the round button on the left goes back (**←**), or closes a form (**✕**).
 
@@ -364,7 +364,7 @@ Your workouts, body weight and diet are **never** deleted.
 
 ## 9. Backup: never lose your data
 
-Your data lives **only on your phone**. If you uninstall the app or change phones without a backup, **you lose everything**. Back up regularly (e.g. once a week).
+Your data lives **on your phone** (and, if you turn on the cloud copy, also in a copy in the cloud, see 9.4). With no backup and no cloud copy, if you uninstall the app or change phones, **you lose everything**. Back up regularly (e.g. once a week).
 
 ### 9.1 Export
 
@@ -393,6 +393,25 @@ A backup made by an **older version** of the app doesn't have what came later (e
 
 The app starts empty. If you don't want to create everything from zero, **Definições → Exemplos para começar → Adicionar exemplos** (Settings → Examples to get started) adds a list of example exercises and foods. Before adding, a message tells you how many will be added and which ones you **already have** with the same name (accents and capitals ignored): those stay exactly as they are. Nothing of yours is ever deleted or changed, and you can edit or delete the examples like your own.
 
+### 9.4 Cloud copy
+
+Besides the backup, the app can keep a copy of your data in the cloud (Supabase) **by itself**. The phone stays the original: the app always works without internet, and the cloud is only a copy.
+
+1. **Definições → Cópia na nuvem → Abrir cópia na nuvem** (Settings → Cloud copy).
+2. Type your email and password and tap **Entrar** (Sign in). You only do this once.
+3. From then on, changes are sent by themselves when there is internet: when the app opens, when you come back to it, when you leave it and every minute while it is open. Without internet (e.g. at the gym) they wait and go later.
+
+The **Cópia na nuvem** screen shows the account, the **last sync** and how many **changes are waiting**. It also has:
+
+- **Enviar agora** (Send now): sends what is left right away.
+- **Comparar registos** (Compare records): shows, table by table, how many records are on the phone and in the cloud. Differences are in red.
+- **Restaurar da nuvem** (Restore from the cloud): replaces the phone's data with the cloud's (e.g. on a new phone). It always asks first, and does nothing if the cloud is empty. Light/dark mode stays as it is.
+- **Terminar sessão** (Sign out): stops sending. Nothing is deleted.
+
+> ⚠️ The cloud stays **the same as the phone**: what you delete, the agenda's automatic clean-up and the backups you import change the cloud too. So the cloud copy **does not replace** the backup: keep exporting one now and then.
+
+On a **new phone** (or after reinstalling), sign in with the same account: the app sees the cloud already has data and asks whether to **Restaurar da nuvem** (the usual choice) or **Substituir a nuvem por este telemóvel** (replace the cloud with this phone). Nothing is sent until you choose.
+
 ---
 
 ## 10. Light or dark mode
@@ -408,7 +427,7 @@ The app starts empty. If you don't want to create everything from zero, **Defini
 - GymLog is installed from an **APK** file (it is not on the Play Store). When you open the APK, Android asks for permission to install apps from that source: allow it.
 - **Updating**: install the new APK **over** the old one. Your data is kept.
 - **Don't uninstall** the app without making a backup first.
-- **New phone**: export a backup on the old phone, install the APK on the new one and import the backup.
+- **New phone**: export a backup on the old phone, install the APK on the new one and import the backup. With the cloud copy, just sign in and tap **Restaurar da nuvem** (see 9.4).
 
 ---
 
@@ -439,7 +458,7 @@ Check that GymLog may show notifications (Android settings → Apps → GymLog �
 That's the automatic clean-up (see 8.3): done tasks are kept 30 days and tasks never done 90 days.
 
 **Can I use the app without internet?**
-Yes, everything works offline, reminders included. You only need internet to save the backup to Google Drive or send it by email.
+Yes, everything works offline, reminders included. You only need internet to save the backup to Google Drive or send it by email, and for the cloud copy, which sends the changes when the internet is back.
 
 **I deleted an exercise by mistake.**
 If you never used it in a workout, it was deleted: create it again. If you had used it, it was archived and your history is kept.

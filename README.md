@@ -11,7 +11,7 @@
  
 > ✅ **The app is done and I use it every day.** I only make small adjustments now.
  
-**GymLog** is a personal Android app to log gym workouts, body weight and diet, with a small day-to-day agenda. It runs **fully offline**: there is no server and no login, and all data is stored locally on the phone with SQLite.
+**GymLog** is a personal Android app to log gym workouts, body weight and diet, with a small day-to-day agenda. It works **fully offline**: all data is stored on the phone with SQLite, which the app always uses. Optionally, after signing in once, a **copy goes to the cloud** (Supabase, free plan) by itself whenever there is internet, so everything can be restored on a new phone.
  
 I'm building it for my own training: I wanted a simple, fast app that works even with no signal at the gym, keeps my full history and shows my progress, without ads or subscriptions.
  
@@ -76,6 +76,7 @@ More screenshots in the [user guide](docs/user-guide.md).
 | Agenda: events | Appointments and other important things with a day, time, notes and an optional reminder 15 min, 1 hour or 1 day before. Reminders are local notifications: they work with the app closed and without internet |
 | Automatic clean-up | When the app opens: done tasks older than 30 days, tasks never done older than 90 days, past events older than 12 months and repetitions stopped over 90 days ago are deleted. Workouts, body weight and diet are never deleted |
 | Backup | Export to a JSON file and import it back, choosing the parts: workouts, body weight, diet and/or agenda |
+| Cloud copy | Settings → Cópia na nuvem: sign in once; changes are sent by themselves when there is internet (without internet they wait). Compare the record counts of each table on the phone and in the cloud, and restore everything from the cloud (always asked first). One way: the phone is the original, the cloud a copy |
 | Example exercises and foods | Optional, in Settings: adds a list of exercises and foods (only those missing, by name) after showing what you already have; nothing of yours is changed or deleted |
 | Dark mode | Settings → Aparência: automatic (follows the phone), light or dark |
 | Look and feel | Rounded header with the tab's icon, purple accent, buttons that react to the touch and small animations (bottle, rings, summary); with the phone's "remove animations" setting on, they are toned down |
@@ -94,6 +95,7 @@ More screenshots in the [user guide](docs/user-guide.md).
 | Reminders | expo-notifications (local notifications) |
 | Date and time pickers | @expo/ui |
 | Backup files | expo-file-system, expo-sharing, expo-document-picker |
+| Cloud copy | Supabase (Postgres with Row Level Security, email sign-in), @supabase/supabase-js |
 | Build | EAS Build (Android APK) |
 | Testing | Jest |
  
@@ -117,14 +119,16 @@ GymLog/
 │   ├── hooks/              → screen logic (loading data, actions)
 │   ├── db/
 │   │   ├── schema.ts       → list of tables (order used by backups)
-│   │   ├── migrations.ts   → table definitions and migrations (v1 to v20)
+│   │   ├── migrations.ts   → table definitions and migrations (v1 to v21)
 │   │   ├── repositories/   → data access functions (one file per entity, + tests)
 │   │   └── __tests__/      → migration tests
 │   ├── lib/                → pure logic: search, labels, sets, progress, dates, body weight, diet, agenda, backup (+ tests)
 │   ├── notifications/      → agenda reminders (local notifications)
+│   ├── sync/               → cloud copy: send changes, compare, restore (+ tests)
 │   ├── theme/              → light and dark colours, sizes (spacing, text, corners, motion), theme provider
 │   ├── test-utils/         → in-memory SQLite for repository tests
 │   └── types/              → shared TypeScript types
+├── supabase/               → SQL of the cloud copy (tables and security rules)
 ├── assets/
 ├── app.json
 ├── eas.json
@@ -338,6 +342,7 @@ erDiagram
 - [X] Extras: body weight phases (bulk/cut), example exercises and foods, last amount of each food, edit a logged amount, kcal planned per meal
 - [X] Extras: new look, meal screen, water, Agenda tab (tasks, repeating tasks and events with reminders) and automatic clean-up of old tasks and events
 - [X] Extras: body weight and diet export to Excel, "decrease" note, cleaner progress chart and faster history
+- [X] Extras: cloud copy in Supabase (sent by itself when there is internet, restore on a new phone)
 - [ ] Ongoing: small adjustments from daily use
 
 ## 📖 How to run (development)
@@ -354,6 +359,15 @@ npm test
 ```
  
 Open with a development build or Expo Go on the phone.
+
+The cloud copy needs a `.env` file (never committed) with the project URL and the **publishable** key:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+EXPO_PUBLIC_SUPABASE_KEY=sb_publishable_...
+```
+
+Without it the app works as before, with the cloud copy off. Builds get the same two values from EAS (`eas env:create --environment preview ...`) and the iOS workflow from the repository variables. The tables and security rules are in `supabase/001_cloud_copy.sql` (run once in the SQL Editor). The test against the real cloud uses a test user with fake data: add `SUPABASE_TEST_EMAIL` and `SUPABASE_TEST_PASSWORD` to `.env` and run `npm run test:e2e`.
  
 ## 📦 Build and install on Android
  
@@ -368,7 +382,7 @@ Agenda reminders need an APK built after `expo-notifications` was added: check t
  
 ## 💾 Backups
  
-All data lives only on the phone. Use **Settings → Export backup** regularly and save the file to Google Drive or email. **Import backup** restores everything on a new phone or after reinstalling. Both let you choose the parts (workouts, body weight, diet, agenda); importing a part replaces only that part. A backup made by an older version leaves what it could not have yet (e.g. phases, water or the agenda) as it is on the phone.
+The phone holds the data; the cloud copy (if signed in) is only a copy of it, and it also follows deletions, the automatic clean-up and imports. So keep using **Settings → Export backup** regularly and save the file to Google Drive or email. **Import backup** restores everything on a new phone or after reinstalling. Both let you choose the parts (workouts, body weight, diet, agenda); importing a part replaces only that part. A backup made by an older version leaves what it could not have yet (e.g. phases, water or the agenda) as it is on the phone.
  
 ## 🎁 Example exercises and foods
 

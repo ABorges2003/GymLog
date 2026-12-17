@@ -11,7 +11,7 @@
  
 > ✅ **A app está feita e uso-a todos os dias.** Agora só faço pequenos ajustes.
  
-O **GymLog** é uma app pessoal para Android para registar treinos de ginásio, peso corporal e dieta, com uma pequena agenda do dia a dia. Funciona **totalmente offline**: não há servidor nem login, e todos os dados ficam guardados no telemóvel com SQLite.
+O **GymLog** é uma app pessoal para Android para registar treinos de ginásio, peso corporal e dieta, com uma pequena agenda do dia a dia. Funciona **totalmente offline**: todos os dados ficam no telemóvel com SQLite, que é a base de dados que a app usa sempre. Se quiseres, depois de entrares uma vez, **vai uma cópia para a nuvem** (Supabase, plano grátis) sozinha sempre que há internet, para poderes restaurar tudo num telemóvel novo.
  
 Estou a construí-la para os meus próprios treinos: queria uma app simples e rápida, que funcione mesmo sem rede no ginásio, guarde todo o meu histórico e mostre o meu progresso, sem anúncios nem subscrições.
  
@@ -76,6 +76,7 @@ Mais capturas no [guia de utilização](docs/user-guide.pt.md).
 | Agenda: eventos | Consultas e outras coisas importantes com dia, hora, notas e um aviso opcional 15 min, 1 hora ou 1 dia antes. Os avisos são notificações locais: funcionam com a app fechada e sem internet |
 | Limpeza automática | Ao abrir a app: são apagadas as tarefas feitas há mais de 30 dias, as tarefas por fazer há mais de 90 dias, os eventos passados há mais de 12 meses e as repetições paradas há mais de 90 dias. Treinos, peso e dieta nunca são apagados |
 | Backup | Exportar para um ficheiro JSON e voltar a importá-lo, escolhendo as partes: treinos, peso, dieta e/ou agenda |
+| Cópia na nuvem | Definições → Cópia na nuvem: entras uma vez; as alterações são enviadas sozinhas quando há internet (sem internet ficam à espera). Compara o número de registos de cada tabela no telemóvel e na nuvem, e restaura tudo da nuvem (pede sempre confirmação). Num só sentido: o telemóvel é o original, a nuvem uma cópia |
 | Exercícios e alimentos de exemplo | Opcional, nas Definições: adiciona uma lista de exercícios e alimentos (só os que faltam, pelo nome) depois de mostrar o que já tens; nada teu é mudado nem apagado |
 | Modo escuro | Definições → Aparência: automático (segue o telemóvel), claro ou escuro |
 | Aspeto | Cabeçalho arredondado com o ícone do separador, cor de destaque roxa, botões que reagem ao toque e pequenas animações (garrafa, anéis, resumo); com a opção "remover animações" do telemóvel ligada, ficam mais discretas |
@@ -94,6 +95,7 @@ Mais capturas no [guia de utilização](docs/user-guide.pt.md).
 | Avisos | expo-notifications (notificações locais) |
 | Seletores de data e hora | @expo/ui |
 | Ficheiros de backup | expo-file-system, expo-sharing, expo-document-picker |
+| Cópia na nuvem | Supabase (Postgres com Row Level Security, login por email), @supabase/supabase-js |
 | Build | EAS Build (APK para Android) |
 | Testes | Jest |
  
@@ -117,14 +119,16 @@ GymLog/
 │   ├── hooks/              → lógica dos ecrãs (carregar dados, ações)
 │   ├── db/
 │   │   ├── schema.ts       → lista das tabelas (ordem usada nos backups)
-│   │   ├── migrations.ts   → definição das tabelas e migrations (v1 a v20)
+│   │   ├── migrations.ts   → definição das tabelas e migrations (v1 a v21)
 │   │   ├── repositories/   → funções de acesso aos dados (um ficheiro por entidade, + testes)
 │   │   └── __tests__/      → testes das migrations
 │   ├── lib/                → lógica pura: pesquisa, nomes, séries, progresso, datas, peso, dieta, agenda, backup (+ testes)
 │   ├── notifications/      → avisos da agenda (notificações locais)
+│   ├── sync/               → cópia na nuvem: enviar alterações, comparar, restaurar (+ testes)
 │   ├── theme/              → cores do modo claro e escuro, tamanhos (espaços, texto, cantos, movimento), provider do tema
 │   ├── test-utils/         → SQLite em memória para os testes dos repositórios
 │   └── types/              → tipos TypeScript partilhados
+├── supabase/               → SQL da cópia na nuvem (tabelas e regras de segurança)
 ├── assets/
 ├── app.json
 ├── eas.json
@@ -338,6 +342,7 @@ erDiagram
 - [X] Extras: épocas de peso (bulk/cut), exercícios e alimentos de exemplo, última quantidade de cada alimento, mudar uma quantidade registada, kcal planeadas por refeição
 - [X] Extras: aspeto novo, ecrã da refeição, água, separador Agenda (tarefas, tarefas que se repetem e eventos com avisos) e limpeza automática de tarefas e eventos antigos
 - [X] Extras: exportação do peso e da dieta para Excel, nota "diminuir", gráfico de progresso mais limpo e histórico mais rápido
+- [X] Extras: cópia na nuvem no Supabase (enviada sozinha quando há internet, restaurar num telemóvel novo)
 - [ ] Em curso: pequenos ajustes do uso diário
 
 ## 📖 Como correr (desenvolvimento)
@@ -354,6 +359,15 @@ npm test
 ```
  
 Abre com uma development build ou com o Expo Go no telemóvel.
+
+A cópia na nuvem precisa de um ficheiro `.env` (nunca vai para o git) com o URL do projeto e a chave **publishable**:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://O-TEU-PROJETO.supabase.co
+EXPO_PUBLIC_SUPABASE_KEY=sb_publishable_...
+```
+
+Sem ele, a app funciona como antes, com a cópia na nuvem desligada. As builds recebem os mesmos dois valores do EAS (`eas env:create --environment preview ...`) e o workflow de iOS das variáveis do repositório. As tabelas e as regras de segurança estão em `supabase/001_cloud_copy.sql` (corre-se uma vez no SQL Editor). O teste contra a nuvem real usa um utilizador de teste com dados falsos: junta `SUPABASE_TEST_EMAIL` e `SUPABASE_TEST_PASSWORD` ao `.env` e corre `npm run test:e2e`.
  
 ## 📦 Build e instalação no Android
  
@@ -368,7 +382,7 @@ Os avisos da agenda precisam de um APK feito depois de o `expo-notifications` te
  
 ## 💾 Backups
  
-Os dados existem só no telemóvel. Usa **Definições → Exportar backup** regularmente e guarda o ficheiro no Google Drive ou envia-o por email. **Importar backup** restaura tudo num telemóvel novo ou depois de reinstalar. Os dois deixam escolher as partes (treinos, peso, dieta, agenda); importar uma parte substitui só essa parte. Um backup feito por uma versão antiga deixa como está no telemóvel o que ainda não podia ter (ex.: épocas, água ou agenda).
+Os dados estão no telemóvel; a cópia na nuvem (se tiveres entrado) é só uma cópia, que também segue os apagamentos, a limpeza automática e as importações. Por isso continua a usar **Definições → Exportar backup** regularmente e guarda o ficheiro no Google Drive ou envia-o por email. **Importar backup** restaura tudo num telemóvel novo ou depois de reinstalar. Os dois deixam escolher as partes (treinos, peso, dieta, agenda); importar uma parte substitui só essa parte. Um backup feito por uma versão antiga deixa como está no telemóvel o que ainda não podia ter (ex.: épocas, água ou agenda).
  
 ## 🎁 Exercícios e alimentos de exemplo
 
